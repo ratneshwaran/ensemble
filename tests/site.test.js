@@ -31,6 +31,13 @@ const LEGAL_PAGES = ["privacy.html", "terms.html"];
 const LEGAL_URLS = LEGAL_PAGES.map((p) => "/" + p.replace(/\.html$/, ""));
 const PAGES = ["index.html", ...LEGAL_PAGES];
 const REDIRECT_STUBS = ["about.html", "research.html", "events.html"];
+// The homepage has its own stylesheet and script; the other pages share
+// style.css and script.js. Both carry the same header, footer and palette.
+const ASSETS = (page) =>
+  page === "index.html" ? { css: "home.css", js: "home.js" } : { css: "style.css", js: "script.js" };
+const STYLESHEETS = ["home.css", "style.css"];
+const SCRIPTS = ["home.js", "script.js"];
+const DESIGN_PAGES = [...PAGES, "ambassadors.html"];
 
 let passed = 0;
 let failed = 0;
@@ -68,13 +75,11 @@ for (const page of PAGES) {
   });
 }
 
-test("style.css exists", () => {
-  assert(fs.existsSync(path.join(DOCS, "style.css")), "style.css not found");
-});
-
-test("script.js exists", () => {
-  assert(fs.existsSync(path.join(DOCS, "script.js")), "script.js not found");
-});
+for (const file of [...STYLESHEETS, ...SCRIPTS]) {
+  test(`${file} exists`, () => {
+    assert(fs.existsSync(path.join(DOCS, file)), `${file} not found`);
+  });
+}
 
 test("CNAME exists", () => {
   assert(fs.existsSync(path.join(DOCS, "CNAME")), "CNAME not found");
@@ -127,19 +132,48 @@ for (const page of PAGES) {
     }
   });
 
-  test(`${page}: links style.css`, () => {
-    assert($('link[href="style.css"]').length > 0, "Missing style.css link");
+  const { css, js } = ASSETS(page);
+
+  test(`${page}: links ${css}`, () => {
+    assert($(`link[href="${css}"]`).length === 1, `Missing ${css} link`);
+    assert($('link[rel="stylesheet"]:not([href^="https://"])').length === 1, "Expected exactly one local stylesheet");
   });
 
-  test(`${page}: loads script.js`, () => {
-    assert($('script[src="script.js"]').length > 0, "Missing script.js");
+  test(`${page}: loads ${js}`, () => {
+    assert($(`script[src="${js}"]`).length === 1, `Missing ${js}`);
   });
 
-  test(`${page}: script.js is at end of body`, () => {
+  test(`${page}: ${js} is at end of body`, () => {
     const html = fs.readFileSync(path.join(DOCS, page), "utf-8");
-    const scriptPos = html.lastIndexOf('src="script.js"');
+    const scriptPos = html.lastIndexOf(`src="${js}"`);
     const bodyClosePos = html.lastIndexOf("</body>");
-    assert(scriptPos < bodyClosePos, "script.js should be before </body>");
+    assert(scriptPos < bodyClosePos, `${js} should be before </body>`);
+  });
+}
+
+// Only docs/ is published. A path that climbs out of it (the experiments'
+// ../../docs/ image paths) works when opened locally and 404s live.
+for (const page of DESIGN_PAGES) {
+  test(`${page}: no asset paths leave docs/`, () => {
+    const $ = loadPage(page);
+    const bad = [];
+    $("[src], link[href], a[href]").each((_, el) => {
+      const ref = $(el).attr("src") || $(el).attr("href");
+      if (ref.startsWith("../") || ref.includes("/docs/")) bad.push(ref);
+    });
+    assert(bad.length === 0, `Paths outside docs/: ${bad.join(", ")}`);
+  });
+
+  test(`${page}: local images and assets exist with matching case`, () => {
+    const $ = loadPage(page);
+    const files = fs.readdirSync(DOCS);
+    const missing = [];
+    $("img[src], link[href], script[src]").each((_, el) => {
+      const ref = ($(el).attr("src") || $(el).attr("href")).replace(/^\//, "");
+      if (/^(https?:)?\/\//.test(ref) || ref === "") return;
+      if (!files.includes(ref)) missing.push(ref);
+    });
+    assert(missing.length === 0, `Missing or mis-cased files: ${missing.join(", ")}`);
   });
 }
 
@@ -147,31 +181,36 @@ for (const page of PAGES) {
 
 console.log("\n--- Navigation consistency ---");
 
-for (const page of PAGES) {
+for (const page of DESIGN_PAGES) {
   const $ = loadPage(page);
 
-  test(`${page}: has site header`, () => {
-    assert($(".site-header").length > 0, "Missing .site-header");
+  test(`${page}: has the pill header`, () => {
+    assert($("header.nav-wrap nav.nav").length === 1, "Missing header.nav-wrap > nav.nav");
   });
 
   test(`${page}: has logo linking to /`, () => {
-    const logo = $(".logo");
-    assert(logo.length > 0, "Missing .logo");
-    assert(logo.attr("href") === "/", "Logo should link to /");
+    const brand = $(".nav .brand");
+    assert(brand.length === 1, "Missing .brand in the header");
+    assert(brand.attr("href") === "/", "Logo should link to /");
   });
 
-  test(`${page}: has desktop nav`, () => {
-    assert($(".nav-desktop").length > 0, "Missing .nav-desktop");
+  test(`${page}: has one Connect CTA in nav`, () => {
+    const cta = $(".nav .nav-cta");
+    assert(cta.length === 1, `Expected 1 .nav-cta, found ${cta.length}`);
+    assert(cta.text().includes("Connect"), "Nav CTA should read Connect");
+    assert(cta.attr("href") === "https://www.linkedin.com/company/ensemble-london/", "Connect should go to LinkedIn");
   });
 
-  test(`${page}: desktop nav is the single Connect item`, () => {
-    const navText = $(".nav-desktop").text();
-    assert(navText.includes("Connect"), "Nav missing Connect");
-    assert($(".nav-desktop .nav-item").length === 1, `Expected 1 nav item, found ${$(".nav-desktop .nav-item").length}`);
-  });
-
-  test(`${page}: has Connect CTA in nav`, () => {
-    assert($(".nav-cta").length > 0, "Missing .nav-cta");
+  // Section links only make sense on the homepage; elsewhere the nav is the
+  // logo plus Connect, so it needs no hamburger on mobile.
+  test(`${page}: nav section links ${page === "index.html" ? "are in-page anchors" : "are absent"}`, () => {
+    const links = $(".nav__links a");
+    if (page === "index.html") {
+      assert(links.length > 0, "Homepage nav has no section links");
+      links.each((_, el) => assert($(el).attr("href").startsWith("#"), `Not an anchor: ${$(el).attr("href")}`));
+    } else {
+      assert(links.length === 0, `Expected no section links, found ${links.length}`);
+    }
   });
 }
 
@@ -218,11 +257,16 @@ for (const page of PAGES) {
   const $ = loadPage(page);
 
   test(`${page}: has footer`, () => {
-    assert($(".site-footer").length > 0, "Missing .site-footer");
+    assert($("footer.footer .footer__big").length === 1, "Missing footer.footer with the wordmark");
+  });
+
+  // The design is adapted from CC BY-NC 4.0 templates, which require credit.
+  test(`${page}: footer credits the VibeFather design system`, () => {
+    assert($('.footer a[href^="https://vibefather.ai/"]').length === 1, "Missing VibeFather credit");
   });
 
   test(`${page}: footer has copyright`, () => {
-    const footerText = $(".footer-bottom__copy").text();
+    const footerText = $(".footer__copy").text();
     assert(footerText.includes("2026"), "Copyright should include 2026");
     assert(footerText.includes("Ensemble"), "Copyright should include Ensemble");
   });
@@ -248,9 +292,9 @@ for (const page of PAGES) {
     assert(ig.length === 0, `Instagram link is live again (${ig.length} found)`);
   });
 
-  test(`${page}: no placeholder social links (href="#")`, () => {
+  test(`${page}: no placeholder footer links (href="#")`, () => {
     const placeholders = [];
-    $(".footer-social a").each((_, el) => {
+    $(".footer a").each((_, el) => {
       if ($(el).attr("href") === "#") placeholders.push($(el).text().trim());
     });
     assert(placeholders.length === 0, `Placeholder social links: ${placeholders.join(", ")}`);
@@ -282,7 +326,7 @@ for (const page of PAGES) {
     assert(found.length === 0, `Inline handlers found: ${found.join(", ")}`);
   });
 
-  test(`${page}: no inline scripts (only script.js)`, () => {
+  test(`${page}: no inline scripts`, () => {
     const scripts = [];
     $("script").each((_, el) => {
       if (!$(el).attr("src")) {
@@ -319,30 +363,29 @@ for (const page of PAGES) {
 
 console.log("\n--- Script security ---");
 
-test("script.js: no use of innerHTML", () => {
-  const js = fs.readFileSync(path.join(DOCS, "script.js"), "utf-8");
-  assert(!js.includes("innerHTML"), "innerHTML found — use textContent or DOM methods instead");
-});
+for (const file of SCRIPTS) {
+  const js = fs.readFileSync(path.join(DOCS, file), "utf-8");
 
-test("script.js: no use of document.write", () => {
-  const js = fs.readFileSync(path.join(DOCS, "script.js"), "utf-8");
-  assert(!js.includes("document.write"), "document.write found — avoid this");
-});
+  test(`${file}: no use of innerHTML`, () => {
+    assert(!js.includes("innerHTML"), "innerHTML found — use textContent or DOM methods instead");
+  });
 
-test("script.js: no use of eval", () => {
-  const js = fs.readFileSync(path.join(DOCS, "script.js"), "utf-8");
-  assert(!js.match(/\beval\s*\(/), "eval() found — avoid this");
-});
+  test(`${file}: no use of document.write`, () => {
+    assert(!js.includes("document.write"), "document.write found — avoid this");
+  });
 
-test("script.js: no use of Function constructor", () => {
-  const js = fs.readFileSync(path.join(DOCS, "script.js"), "utf-8");
-  assert(!js.match(/new\s+Function\s*\(/), "new Function() found — avoid this");
-});
+  test(`${file}: no use of eval`, () => {
+    assert(!js.match(/\beval\s*\(/), "eval() found — avoid this");
+  });
 
-test('script.js: uses "use strict"', () => {
-  const js = fs.readFileSync(path.join(DOCS, "script.js"), "utf-8");
-  assert(js.includes('"use strict"'), 'Missing "use strict"');
-});
+  test(`${file}: no use of Function constructor`, () => {
+    assert(!js.match(/new\s+Function\s*\(/), "new Function() found — avoid this");
+  });
+
+  test(`${file}: uses "use strict"`, () => {
+    assert(js.includes('"use strict"'), 'Missing "use strict"');
+  });
+}
 
 // ─── CSS checks ──────────────────────────────────────────────
 
@@ -357,10 +400,31 @@ test("style.css: defines CSS custom properties", () => {
   assert(!/var\(--ink/.test(css), "Leftover --ink reference; the accent token is --green");
 });
 
-test("style.css: font tokens are the IBM Plex Mono / Lora pairing", () => {
+test("style.css: font tokens are Anybody / Inter / JetBrains Mono", () => {
   const css = fs.readFileSync(path.join(DOCS, "style.css"), "utf-8");
-  assert(/--font-sans:\s*"IBM Plex Mono"/.test(css), "--font-sans should lead with IBM Plex Mono");
-  assert(/--font-serif:\s*"Lora"/.test(css), "--font-serif should lead with Lora");
+  assert(/--font-display:\s*"Anybody"/.test(css), "--font-display should lead with Anybody");
+  assert(/--font-text:\s*"Inter"/.test(css), "--font-text should lead with Inter");
+  assert(/--font-mono:\s*"JetBrains Mono"/.test(css), "--font-mono should lead with JetBrains Mono");
+  assert(!/IBM Plex|Lora/.test(css), "Old IBM Plex Mono / Lora fonts are still referenced");
+});
+
+// home.css and style.css each carry the header, footer and palette. This
+// catches one being changed without the other.
+test("home.css and style.css share the palette, header and footer", () => {
+  const home = fs.readFileSync(path.join(DOCS, "home.css"), "utf-8");
+  const site = fs.readFileSync(path.join(DOCS, "style.css"), "utf-8");
+  for (const hex of ["#F3EFE6", "#FAF7F0", "#141414", "#2a6a4e"]) {
+    assert(home.includes(hex) && site.includes(hex), `Colour ${hex} missing from one stylesheet`);
+  }
+  const rule = (css, sel) => {
+    const m = css.match(new RegExp("\\n" + sel.replace(/[.]/g, "\\.") + " \\{([^}]*)\\}"));
+    return m ? m[1].replace(/var\(--[\w-]+\)/g, "VAR").replace(/\s+/g, " ").trim() : null;
+  };
+  for (const sel of [".nav-wrap", ".nav", ".brand__logo", ".pill", ".footer__big", ".footer__row", ".footer__links"]) {
+    const a = rule(home, sel), b = rule(site, sel);
+    assert(a && b, `${sel} missing from ${a ? "style.css" : "home.css"}`);
+    assert(a === b, `${sel} differs between home.css and style.css`);
+  }
 });
 
 test("style.css: has responsive breakpoints", () => {
@@ -369,27 +433,30 @@ test("style.css: has responsive breakpoints", () => {
   assert(css.includes("1024px") || css.includes("768px"), "Missing common breakpoints");
 });
 
-test("style.css: no !important overuse", () => {
-  const css = fs.readFileSync(path.join(DOCS, "style.css"), "utf-8");
-  const count = (css.match(/!important/g) || []).length;
-  assert(count <= 5, `Too many !important (${count}) — indicates specificity issues`);
-});
+for (const file of STYLESHEETS) {
+  test(`${file}: no !important overuse`, () => {
+    const css = fs.readFileSync(path.join(DOCS, file), "utf-8");
+    const count = (css.match(/!important/g) || []).length;
+    assert(count <= 5, `Too many !important (${count}) — indicates specificity issues`);
+  });
+}
 
 // ─── Fonts ───────────────────────────────────────────────────
 
 console.log("\n--- Fonts ---");
 
-// Any page using style.css must request both families, or the mono/serif
+// Every page must request all three families, or the display/text/mono
 // tokens silently fall back to system faces.
-for (const page of [...PAGES, "ambassadors.html"]) {
-  test(`${page}: requests both font families`, () => {
+for (const page of DESIGN_PAGES) {
+  test(`${page}: requests Anybody, Inter and JetBrains Mono`, () => {
     const $ = loadPage(page);
     const hrefs = $('link[href*="fonts.googleapis.com/css2"]')
       .map((_, el) => $(el).attr("href"))
       .get()
       .join(" ");
-    assert(hrefs.includes("IBM+Plex+Mono"), "Missing IBM Plex Mono");
-    assert(hrefs.includes("Lora"), "Missing Lora");
+    for (const family of ["Anybody", "Inter", "JetBrains+Mono"]) {
+      assert(hrefs.includes(family), `Missing ${family}`);
+    }
   });
 }
 
@@ -413,14 +480,6 @@ for (const page of PAGES) {
     assert(missing.length === 0, `Images missing alt: ${missing.join(", ")}`);
   });
 
-  test(`${page}: social links have aria-labels`, () => {
-    const missing = [];
-    $(".footer-social a").each((_, el) => {
-      if (!$(el).attr("aria-label")) missing.push($(el).text().trim());
-    });
-    assert(missing.length === 0, `Social links missing aria-label: ${missing.join(", ")}`);
-  });
-
   test(`${page}: SVG icons in nav have no conflicting aria`, () => {
     $("svg.nav-chevron").each((_, el) => {
       // Decorative SVGs should not expose meaningless text to screen readers
@@ -436,7 +495,12 @@ console.log("\n--- Content integrity ---");
 test("index.html: has hero section", () => {
   const $ = loadPage("index.html");
   assert($(".hero").length > 0, "Missing hero section");
-  assert($(".hero__title").text().length > 10, "Hero title too short");
+  assert($(".hero h1").text().length > 10, "Hero title too short");
+});
+
+test("index.html: is indexable (the design-test noindex did not come along)", () => {
+  const $ = loadPage("index.html");
+  assert($('meta[name="robots"]').length === 0, "Homepage has a robots meta tag");
 });
 
 test("index.html: is the only content page in the site", () => {
@@ -466,7 +530,7 @@ test("index.html: has no internal page links left", () => {
 
 test("index.html: describes the events programme", () => {
   const $ = loadPage("index.html");
-  const titles = $(".focus-item__title").map((_, el) => $(el).text().trim()).get();
+  const titles = $(".format__name").map((_, el) => $(el).text().trim()).get();
   assert(titles.length === 3, `Expected 3 programme items, found ${titles.length}`);
   for (const expected of ["Public Talks", "Seminars", "Roundtables"]) {
     assert(titles.includes(expected), `Missing programme item: ${expected}`);
@@ -511,8 +575,8 @@ test("index.html: research stays vague while in stealth", () => {
 
 test("index.html: has the manifesto quote", () => {
   const $ = loadPage("index.html");
-  assert($(".quote-section__text").text().length > 40, "Missing or short quote");
-  assert($(".quote-section__attr").text().includes("Ensemble"), "Quote missing attribution");
+  assert($(".cta__quote").text().length > 40, "Missing or short quote");
+  assert($(".cta__attr").text().includes("Ensemble"), "Quote missing attribution");
 });
 
 test("index.html: stays minimal", () => {
@@ -560,11 +624,11 @@ test("ambassadors.html: is hidden from search and unlinked from nav", () => {
   }
 });
 
-for (const page of PAGES) {
+for (const page of DESIGN_PAGES) {
   test(`${page}: footer links to privacy policy and terms`, () => {
     const $ = loadPage(page);
     for (const legal of LEGAL_URLS) {
-      assert($(`.footer-bottom__links a[href="${legal}"]`).length === 1, `Footer missing link to ${legal}`);
+      assert($(`.footer__links a[href="${legal}"]`).length === 1, `Footer missing link to ${legal}`);
     }
   });
 }
@@ -613,7 +677,7 @@ test("All pages reference each other correctly in nav", () => {
   const navLinks = new Set();
   for (const page of PAGES) {
     const $ = loadPage(page);
-    $(".nav-desktop a, .nav-dropdown a").each((_, el) => {
+    $(".nav a").each((_, el) => {
       const href = $(el).attr("href");
       if (href && !href.startsWith("#") && !href.startsWith("mailto:") && !href.startsWith("http")) {
         navLinks.add(href.split("#")[0]);
