@@ -7,7 +7,7 @@
   <meta name="description" content="The terms that apply to using the Ensemble website.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,18 +15,17 @@
 <body>
 
   <!-- ═══ HEADER ═══════════════════════════════════════════ -->
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a href="/" class="logo">
-        <img src="ensemble-logo.png" alt="Ensemble" class="logo__img">
+  <!-- Same header and footer as the homepage (see home.css). -->
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a href="/" class="brand">
+        <img src="ensemble-logo.png" alt="Ensemble" width="40" height="40" class="brand__logo">
         Ensemble
       </a>
-
-      <nav class="nav-desktop nav-desktop--solo">
-        <div class="nav-item"><a href="https://www.linkedin.com/company/ensemble-london/" class="nav-cta" target="_blank">Connect</a></div>
-      </nav>
-    </div>
+      <a href="https://www.linkedin.com/company/ensemble-london/" target="_blank" rel="noopener" class="pill pill--light pill--sm nav-cta">Connect</a>
+    </nav>
   </header>
+
 
   <!-- ═══ HERO ═════════════════════════════════════════════ -->
   <section class="hero hero--compact">
@@ -77,25 +76,21 @@
   </section>
 
   <!-- ═══ FOOTER ═══════════════════════════════════════════ -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="footer-brand__name">Ensemble</div>
-          <p class="footer-brand__desc">A London-based research and community organisation working at the intersection of AI safety, governance, and the philosophy of artificial intelligence.</p>
-          <div class="footer-social">
-            <a href="https://www.linkedin.com/company/ensemble-london/" aria-label="LinkedIn" target="_blank">in</a>
-          </div>
-        </div>
+  <footer class="footer">
+    <div class="footer__big" aria-hidden="true">ENSEMBLE</div>
+    <div class="footer__row">
+      <a href="/" class="brand">
+        <img src="ensemble-logo.png" alt="" width="40" height="40" class="brand__logo">
+        Ensemble
+      </a>
+      <div class="footer__links">
+        <a href="https://www.linkedin.com/company/ensemble-london/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://ensemblelondon.substack.com/" target="_blank" rel="noopener">Substack</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
       </div>
-
-      <div class="footer-bottom">
-        <span class="footer-bottom__copy">&copy; 2026 Ensemble &middot; London</span>
-        <div class="footer-bottom__links">
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-        </div>
-      </div>
+      <p class="footer__desc">A London-based research and community organisation working at the intersection of AI safety, governance, and the philosophy of artificial intelligence.</p>
+      <span class="mono footer__small"><span class="footer__copy">&copy; 2026 Ensemble &middot; London</span> &middot; Design system adapted from <a href="https://vibefather.ai/t/ai-image-generator-landing-page" target="_blank" rel="noopener">VibeFather</a></span>
     </div>
   </footer>
 

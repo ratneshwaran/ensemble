@@ -1,30 +1,10 @@
 /* ═══════════════════════════════════════════════════════════
-   Ensemble — Minimal Vanilla JS
+   Ensemble — script for privacy, terms and ambassadors
+   The homepage loads home.js instead.
    ═══════════════════════════════════════════════════════════ */
 
 (function () {
   "use strict";
-
-  /* ── Mobile nav toggle ──────────────────────────────────── */
-  const toggle = document.querySelector(".nav-toggle");
-  const mobileNav = document.querySelector(".nav-mobile");
-
-  if (toggle && mobileNav) {
-    toggle.addEventListener("click", function () {
-      const isOpen = mobileNav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", isOpen);
-      document.body.style.overflow = isOpen ? "hidden" : "";
-    });
-
-    // Close mobile nav when clicking a link
-    mobileNav.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        mobileNav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-        document.body.style.overflow = "";
-      });
-    });
-  }
 
   /* ── Scroll-reveal animations ───────────────────────────── */
   var reveals = document.querySelectorAll(".reveal");
@@ -52,28 +32,18 @@
     });
   }
 
-  /* ── Hero logo 3D tilt on mouse move ────────────────────── */
-  var heroLogo = document.querySelector(".hero__logo");
-  if (heroLogo) {
-    var logoImg = heroLogo.querySelector("img");
-    heroLogo.addEventListener("mousemove", function (e) {
-      var rect = heroLogo.getBoundingClientRect();
-      var x = (e.clientX - rect.left) / rect.width - 0.5;
-      var y = (e.clientY - rect.top) / rect.height - 0.5;
-      logoImg.style.transform =
-        "rotateY(" + (x * 25) + "deg) rotateX(" + (-y * 25) + "deg)";
-    });
-    heroLogo.addEventListener("mouseleave", function () {
-      logoImg.style.transform = "rotateY(0deg) rotateX(0deg)";
-    });
+  /* ── Footer wordmark: fill the footer edge to edge ──────── */
+  // Same as home.js, so the footer matches the homepage.
+  var big = document.querySelector(".footer__big");
+  if (big) {
+    var fitBig = function () {
+      var host = big.parentElement, cs = getComputedStyle(host);
+      big.style.fontSize = "100px";
+      var avail = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      big.style.fontSize = Math.floor((avail / big.scrollWidth) * 100 * 0.99) + "px";
+    };
+    fitBig();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBig);
+    window.addEventListener("resize", fitBig);
   }
-
-  /* ── Active nav link highlighting ───────────────────────── */
-  var currentPath = window.location.pathname.replace(/\/$/, "");
-  document.querySelectorAll(".nav-item > a").forEach(function (link) {
-    var href = link.getAttribute("href");
-    if (href && href !== "/" && currentPath.endsWith(href.replace(/\/$/, ""))) {
-      link.style.color = "var(--heading)";
-    }
-  });
 })();
