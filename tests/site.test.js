@@ -473,9 +473,9 @@ test("index.html: describes the events programme", () => {
   }
 });
 
-test("index.html: latest post links to the Substack write-up", () => {
+test("index.html: Our work links to the Substack write-up", () => {
   const $ = loadPage("index.html");
-  const link = $('#latest-post a[href^="https://ensemblelondon.substack.com/p/"]');
+  const link = $('#our-work a[href^="https://ensemblelondon.substack.com/p/"]');
   assert(link.length === 1, `Expected 1 Substack post link, found ${link.length}`);
   // The shared URL carried ?r= referral and utm_ params. Keep the canonical URL clean.
   assert(!link.attr("href").includes("?"), "Substack URL still has tracking params");

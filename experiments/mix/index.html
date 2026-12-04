@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Ensemble: AI Safety, Governance &amp; Philosophy | London</title>
+  <meta name="description" content="Design test: the Ensemble homepage as a bento layout in the poster palette and type.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../../docs/favicon.ico" sizes="any">
+</head>
+<body>
+
+  <!-- Design test, not the live site. Layout from the bento test (VibeFather
+       "AI Image Generator Landing Page"); palette and type from the poster
+       test (VibeFather "Design Conference Website"). Both CC BY-NC 4.0.
+       Originally: Design system adapted from
+       "AI Image Generator Landing Page" by VibeFather
+       (https://vibefather.ai/t/ai-image-generator-landing-page, CC BY-NC 4.0):
+       dark void, bento tiles, pill controls, pointer glow. The violet-to-coral
+       gradient is replaced with a green ramp built from Ensemble's --green.
+       All copy is Ensemble's own, from docs/index.html and manifesto.md. -->
+
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- ═══ NAV ══════════════════════════════════════════════ -->
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a href="#top" class="brand">
+        <img src="../../docs/ensemble-logo.png" alt="" width="40" height="40" class="brand__logo">
+        Ensemble
+      </a>
+      <div class="nav__links">
+        <a href="#fields">Fields</a>
+        <a href="#programme">Programme</a>
+        <a href="#people">People</a>
+        <a href="#writing">Writing</a>
+      </div>
+      <a href="https://www.linkedin.com/company/ensemble-london/" target="_blank" rel="noopener" class="pill pill--light pill--sm">Connect</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ═══ HERO ═══════════════════════════════════════════ -->
+    <section class="hero container">
+      <div class="hero__copy">
+        <span class="label"><span class="dot" aria-hidden="true"></span>AI safety &middot; governance &middot; philosophy &mdash; London</span>
+        <h1 class="h1">AI&rsquo;s most important questions <span class="grad">belong to everyone.</span></h1>
+        <p class="sub">Ensemble is a London-based research and community organisation. We bring the people building AI and the people questioning it into the same room.</p>
+        <div class="hero__actions">
+          <a href="https://ensemblelondon.beehiiv.com/subscribe" target="_blank" rel="noopener" class="pill pill--grad">Subscribe to the newsletter <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a href="#writing" class="pill pill--ghost">Read the first panel</a>
+        </div>
+      </div>
+
+      <figure class="netpanel" aria-label="The Ensemble network: researchers, engineers, policymakers and the public, connected">
+        <!-- The disc is centred on the logo's own bounding box and sized to
+             hold every node and label, with room for the drift. -->
+        <svg class="net" viewBox="256 253 1480 1480" role="img" aria-hidden="true">
+          <circle class="net__disc" cx="996" cy="993" r="720"/>
+          <g class="net__edges"></g>
+          <g class="net__nodes"></g>
+          <g class="net__labels"></g>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- ═══ MARQUEE ════════════════════════════════════════ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>London</span><i>&lowast;</i><span>AI safety</span><i>&lowast;</i><span>AI governance</span><i>&lowast;</i><span>Philosophy of AI</span><i>&lowast;</i><span>Public talks</span><i>&lowast;</i><span>Seminars</span><i>&lowast;</i><span>Roundtables</span><i>&lowast;</i><span>Open to anyone paying attention</span><i>&lowast;</i>
+        <span>London</span><i>&lowast;</i><span>AI safety</span><i>&lowast;</i><span>AI governance</span><i>&lowast;</i><span>Philosophy of AI</span><i>&lowast;</i><span>Public talks</span><i>&lowast;</i><span>Seminars</span><i>&lowast;</i><span>Roundtables</span><i>&lowast;</i><span>Open to anyone paying attention</span><i>&lowast;</i>
+      </div>
+    </div>
+
+    <!-- ═══ FIELDS (bento) ═════════════════════════════════ -->
+    <section class="section container" id="fields">
+      <div class="head reveal">
+        <span class="label">01 &mdash; What we work on</span>
+        <h2 class="h2">AI safety and <span class="grad">ethics research.</span></h2>
+      </div>
+
+      <div class="bento bento--fields">
+        <article class="tile tile--field reveal">
+          <span class="chip">01</span>
+          <h3 class="tile__title">AI safety</h3>
+          <p>Alignment, robustness, interpretability, and value specification.</p>
+          <svg class="tile__art" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 50 C 30 50, 30 12, 60 12 S 90 50, 116 50" /><circle cx="60" cy="12" r="5"/></svg>
+        </article>
+
+        <article class="tile tile--field reveal">
+          <span class="chip">02</span>
+          <h3 class="tile__title">AI governance</h3>
+          <p>Regulation, institutional design, standards, and international coordination.</p>
+          <svg class="tile__art" viewBox="0 0 120 60" aria-hidden="true"><rect x="8" y="34" width="18" height="18" rx="4"/><rect x="34" y="24" width="18" height="28" rx="4"/><rect x="60" y="14" width="18" height="38" rx="4"/><rect x="86" y="6" width="18" height="46" rx="4"/></svg>
+        </article>
+
+        <article class="tile tile--field reveal">
+          <span class="chip">03</span>
+          <h3 class="tile__title">Philosophy of AI</h3>
+          <p>Agency, consciousness, moral status, and human autonomy.</p>
+          <svg class="tile__art" viewBox="0 0 120 60" aria-hidden="true"><circle cx="46" cy="30" r="22"/><circle cx="74" cy="30" r="22"/></svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═══ PROGRAMME ══════════════════════════════════════ -->
+    <section class="section container" id="programme">
+      <div class="head reveal">
+        <span class="label">02 &mdash; What we run</span>
+        <h2 class="h2">A regular programme <span class="grad">in London.</span></h2>
+        <p class="sub">Most sessions are open to anyone paying attention to what AI is becoming.</p>
+      </div>
+
+      <div class="formats">
+        <article class="tile format reveal">
+          <div class="format__top"><span class="pill pill--tag pill--open">Open</span><span class="mono format__n">A</span></div>
+          <h3 class="format__name">Public talks</h3>
+          <p>Open events with researchers and practitioners from across AI safety, governance, policy, and philosophy.</p>
+          <div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="tile format reveal">
+          <div class="format__top"><span class="pill pill--tag pill--open">Open</span><span class="mono format__n">B</span></div>
+          <h3 class="format__name">Seminars</h3>
+          <p>Smaller recurring sessions built for depth and disagreement. Working discussions rather than lectures.</p>
+          <div class="seats seats--ring" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="tile format reveal">
+          <div class="format__top"><span class="pill pill--tag pill--closed">Invite only</span><span class="mono format__n">C</span></div>
+          <h3 class="format__name">Roundtables</h3>
+          <p>Closed-door sessions bringing a small group of researchers, policymakers, and practitioners around one problem.</p>
+          <div class="seats seats--table" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═══ PEOPLE + WRITING (bento) ═══════════════════════ -->
+    <section class="section container" id="people">
+      <div class="head reveal">
+        <span class="label">03 &mdash; People &amp; work</span>
+        <h2 class="h2">Technical research, <span class="grad">philosophy and policy.</span></h2>
+      </div>
+
+      <div class="bento bento--people">
+        <article class="tile person reveal">
+          <img src="../../docs/team-ratneshwaran.jpg" alt="Ratneshwaran Maheswaran" width="800" height="800" loading="lazy" class="person__img">
+          <div class="person__glass">
+            <span class="mono tile__kicker">Co-founder</span>
+            <h3 class="tile__title">Ratneshwaran Maheswaran</h3>
+            <p>AI researcher at Imperial College London, with an MSc in Artificial Intelligence for Biomedicine and Healthcare from UCL.</p>
+          </div>
+        </article>
+        <article class="tile person reveal">
+          <img src="../../docs/team-maria-federica.jpg" alt="Maria Federica Martino Lena" width="800" height="800" loading="lazy" class="person__img">
+          <div class="person__glass">
+            <span class="mono tile__kicker">Co-founder</span>
+            <h3 class="tile__title">Maria Federica Martino Lena</h3>
+            <p>Philosophy and public policy (LSE), philosophy (King&rsquo;s College London). Works on AI governance, value alignment and AI safety. Talos Fellow at CeSIA, Paris.</p>
+          </div>
+        </article>
+
+        <a class="tile writing reveal" id="writing" href="https://ensemblelondon.substack.com/p/responsibility-and-evidence-for-ai" target="_blank" rel="noopener">
+          <div class="writing__date">
+            <span class="writing__day grad">09</span>
+            <span class="mono">Oct 2026</span>
+          </div>
+          <div class="writing__body">
+            <span class="mono tile__kicker">Panel write-up &middot; Substack</span>
+            <h3 class="writing__title">Responsibility and evidence for AI harms</h3>
+            <p>Notes from Ensemble&rsquo;s first panel, with Ella Shoup (GSK) and Varsha Ramineni (UCL), London.</p>
+          </div>
+          <span class="pill pill--light writing__go">Read <span class="arr" aria-hidden="true">&rarr;</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ═══ CTA ════════════════════════════════════════════ -->
+    <section class="container cta-wrap">
+      <div class="cta reveal">
+        <div class="cta__orb" aria-hidden="true"></div>
+        <p class="cta__quote">&ldquo;The future is not a forecast. It is a design problem. And design problems require more than designers. <span class="grad">They require everyone who will live with the result.</span>&rdquo;</p>
+        <span class="mono cta__attr">Ensemble founding manifesto</span>
+        <div class="hero__actions">
+          <a href="https://ensemblelondon.beehiiv.com/subscribe" target="_blank" rel="noopener" class="pill pill--grad">Get the newsletter <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a href="https://www.linkedin.com/company/ensemble-london/" target="_blank" rel="noopener" class="pill pill--ghost">Connect on LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ FOOTER ═══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer__big" aria-hidden="true">ENSEMBLE</div>
+    <div class="footer__row">
+    <a href="#top" class="brand">
+      <img src="../../docs/ensemble-logo.png" alt="" width="40" height="40" class="brand__logo">
+      Ensemble
+    </a>
+    <div class="footer__links">
+      <a href="https://www.linkedin.com/company/ensemble-london/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://ensemblelondon.substack.com/" target="_blank" rel="noopener">Substack</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+    <span class="mono footer__small">&copy; 2026 Ensemble &middot; London &middot; Design system adapted from <a href="https://vibefather.ai/t/ai-image-generator-landing-page" target="_blank" rel="noopener">VibeFather</a></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
