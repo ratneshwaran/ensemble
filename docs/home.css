@@ -220,7 +220,11 @@ img { display: block; max-width: 100%; }
 .writing__title { font: 800 clamp(28px, 3vw, 44px)/.95 var(--f-display); font-stretch: 88%; margin-bottom: 10px; }
 .writing__body .tile__kicker { margin-bottom: 10px; }
 @media (max-width: 760px) {
-  .person { min-height: 520px; }
+  /* Photo above, bio below: on a phone the overlaid bio would cover most
+     of the photo. */
+  .person { min-height: 0; flex-direction: column; align-items: stretch; }
+  .person__img { position: static; height: auto; aspect-ratio: 1 / 1; border-bottom: var(--rule); }
+  .person__glass { margin: 0; border: 0; border-radius: 0; background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .writing { grid-template-columns: 1fr; gap: 20px; }
   .writing__date { flex-direction: row; justify-content: flex-start; gap: 14px; }
   .writing__day { font-size: 48px; }
