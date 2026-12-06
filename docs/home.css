@@ -75,6 +75,9 @@ img { display: block; max-width: 100%; }
 
 /* ── Nav ──────────────────────────────────────────────────── */
 .nav-wrap { position: sticky; top: 14px; z-index: 50; padding: 0 16px; }
+/* On phones the floating header covers the photos and text scrolling under
+   it, so there it stays at the top of the page and scrolls away. */
+@media (max-width: 760px) { .nav-wrap { position: relative; top: 0; } }
 .nav {
   max-width: 1120px; margin: 14px auto 0; height: 62px; padding: 0 10px 0 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -217,7 +220,11 @@ img { display: block; max-width: 100%; }
 .writing__title { font: 800 clamp(28px, 3vw, 44px)/.95 var(--f-display); font-stretch: 88%; margin-bottom: 10px; }
 .writing__body .tile__kicker { margin-bottom: 10px; }
 @media (max-width: 760px) {
-  .person { min-height: 520px; }
+  /* Photo above, bio below: on a phone the overlaid bio would cover most
+     of the photo. */
+  .person { min-height: 0; flex-direction: column; align-items: stretch; }
+  .person__img { position: static; height: auto; aspect-ratio: 1 / 1; border-bottom: var(--rule); }
+  .person__glass { margin: 0; border: 0; border-radius: 0; background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .writing { grid-template-columns: 1fr; gap: 20px; }
   .writing__date { flex-direction: row; justify-content: flex-start; gap: 14px; }
   .writing__day { font-size: 48px; }
