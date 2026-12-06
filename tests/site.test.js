@@ -410,6 +410,17 @@ test("style.css: font tokens are Anybody / Inter / JetBrains Mono", () => {
 
 // home.css and style.css each carry the header, footer and palette. This
 // catches one being changed without the other.
+// On phones the sticky header sat over photos and text as you scrolled.
+for (const file of STYLESHEETS) {
+  test(`${file}: header does not float over content on phones`, () => {
+    const css = fs.readFileSync(path.join(DOCS, file), "utf-8");
+    assert(
+      /@media \(max-width: 760px\) \{ \.nav-wrap \{ position: relative; top: 0; \} \}/.test(css),
+      "Missing the phone rule that stops .nav-wrap being sticky"
+    );
+  });
+}
+
 test("home.css and style.css share the palette, header and footer", () => {
   const home = fs.readFileSync(path.join(DOCS, "home.css"), "utf-8");
   const site = fs.readFileSync(path.join(DOCS, "style.css"), "utf-8");
